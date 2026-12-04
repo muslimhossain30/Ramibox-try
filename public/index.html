@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <meta name="theme-color" content="#090812">
+  <title>RamiBox</title>
+  <meta name="description" content="Personal media hub for movies, series, anime, live TV, and direct video stream playback.">
+  <meta property="og:title" content="RamiBox">
+  <meta property="og:description" content="Personal media hub for movies, series, anime, live TV, and direct video stream playback.">
+  <style>
+    :root{--bg:#090812;--panel:#171426;--muted:#aaa4bd;--gold:#ffdc91;--purple:#8757ff}
+    *{box-sizing:border-box}
+    body{margin:0;background:radial-gradient(circle at 80% -10%,#39205f 0,transparent 38%),var(--bg);color:#fff;font-family:Arial,sans-serif;padding-bottom:78px}
+    header{position:sticky;top:0;background:#0b0915ed;backdrop-filter:blur(16px);padding:17px 16px;display:flex;justify-content:space-between;align-items:center;z-index:5;border-bottom:1px solid #ffffff12}
+    .logo{font-size:25px;font-weight:900;letter-spacing:.5px}
+    .logo b{color:var(--gold)}
+    .pill{font-size:11px;color:var(--gold);border:1px solid #ffdc9155;padding:5px 9px;border-radius:20px}
+    .hero{margin:16px;border-radius:22px;padding:22px 18px;background:linear-gradient(120deg,#43236f,#17132b 72%);min-height:175px;box-shadow:0 12px 35px #0008}
+    .tag{color:var(--gold);font-size:11px;letter-spacing:2px}
+    .hero h1{font-size:27px;margin:12px 0 7px}
+    .hero p{color:#d2c9e5;font-size:13px;line-height:1.5}
+    .btn{border:0;border-radius:12px;padding:12px 16px;background:var(--gold);color:#20162a;font-weight:800;margin-top:8px;cursor:pointer}
+    section{padding:5px 16px 12px}
+    .heading{display:flex;justify-content:space-between;align-items:center;margin:10px 0 13px}
+    .heading h2{font-size:18px;margin:0}
+    .heading small{color:var(--muted)}
+    .search{margin:0 16px 15px;background:var(--panel);border:1px solid #ffffff17;border-radius:14px;padding:13px;color:white;width:calc(100% - 32px);outline:none;font-size:14px}
+    .chips{display:flex;gap:8px;overflow:auto;padding:0 16px 13px}
+    .chip{white-space:nowrap;background:#201b30;color:#c8c0d8;padding:9px 13px;border-radius:30px;font-size:12px;border:1px solid #ffffff12;cursor:pointer}
+    .chip.active{background:#49317c;color:white}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .tile{background:var(--panel);border:1px solid #ffffff12;border-radius:15px;overflow:hidden;min-height:150px}
+    .poster{height:105px;background:linear-gradient(145deg,#51348c,#211c36 65%,#9a6c46);display:flex;align-items:end;padding:10px;font-size:11px;color:#eee}
+    .tile div:last-child{padding:10px}
+    .tile strong{font-size:13px}
+    .tile small{display:block;color:var(--muted);margin-top:5px}
+    .panel{margin:14px 16px;background:var(--panel);border:1px solid #ffffff14;border-radius:18px;padding:16px}
+    .panel h3{margin:0 0 8px}
+    .panel p{color:var(--muted);font-size:12px;line-height:1.5}
+    input.url{width:100%;padding:13px;border-radius:11px;background:#0c0a14;border:1px solid #ffffff20;color:white;margin:8px 0}
+    nav{position:fixed;bottom:0;left:0;right:0;background:#100d1bf2;border-top:1px solid #ffffff17;display:flex;justify-content:space-around;padding:12px 4px calc(12px + env(safe-area-inset-bottom));z-index:10}
+    nav button{background:none;border:0;color:#aaa4bd;font-size:11px;cursor:pointer}
+    nav button.sel{color:var(--gold)}
+    .hide{display:none!important}
+    .empty{color:var(--muted);font-size:13px;padding:20px;text-align:center}
+    .err{color:#ff8a8a;font-size:12px;margin:8px 0 0}
+    video.player{width:100%;border-radius:12px;background:#000;margin-top:8px;max-height:320px}
+    .ext-link{display:inline-block;margin-top:10px;color:var(--gold);font-size:12px;text-decoration:none}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">Rami<b>Box</b></div>
+    <span class="pill">PREMIUM</span>
+  </header>
+
+  <div id="home">
+    <div class="hero">
+      <div class="tag">YOUR ENTERTAINMENT HUB</div>
+      <h1>Watch what you love.</h1>
+      <p>Movies, series, anime and live TV — your personal media space.</p>
+      <button class="btn" onclick="go('search')">Explore now →</button>
+    </div>
+    <input class="search" id="q" placeholder="⌕  Search your library..." oninput="filterCards()">
+    <div class="chips">
+      <button class="chip active" onclick="category('All',this)">All</button>
+      <button class="chip" onclick="category('Movies',this)">Movies</button>
+      <button class="chip" onclick="category('Series',this)">Series</button>
+      <button class="chip" onclick="category('Anime',this)">Anime</button>
+      <button class="chip" onclick="category('Live TV',this)">Live TV</button>
+    </div>
+    <section>
+      <div class="heading"><h2>Discover</h2><small>Demo collection</small></div>
+      <div class="grid" id="cards">
+        <div class="tile" data-name="Movie library" data-cat="Movies">
+          <div class="poster">🎬 FEATURED</div>
+          <div><strong>Movie Library</strong><small>Movies · Add your sources</small></div>
+        </div>
+        <div class="tile" data-name="TV series" data-cat="Series">
+          <div class="poster">📺 SERIES</div>
+          <div><strong>TV Series</strong><small>Series · Add your sources</small></div>
+        </div>
+        <div class="tile" data-name="Anime zone" data-cat="Anime">
+          <div class="poster">🌸 ANIME</div>
+          <div><strong>Anime Zone</strong><small>Anime · Add your sources</small></div>
+        </div>
+        <div class="tile" data-name="Live television" data-cat="Live TV">
+          <div class="poster">📡 LIVE</div>
+          <div><strong>Live TV</strong><small>M3U playlist support planned</small></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div id="search" class="hide">
+    <section>
+      <div class="heading"><h2>Open a video link</h2></div>
+      <p style="color:#aaa4bd;font-size:13px">Paste a direct video or stream URL. Playback opens in the inline player or a compatible app.</p>
+      <input class="url" id="videoUrl" placeholder="https://example.com/video.mp4">
+      <button class="btn" onclick="playUrl()">▶ Play video</button>
+      <p id="urlErr" class="err hide"></p>
+    </section>
+    <div id="playerWrap" class="panel hide">
+      <h3>Now playing</h3>
+      <video id="player" class="player" controls playsinline></video>
+      <a id="openExternal" class="ext-link" href="#" target="_blank" rel="noopener noreferrer">Open stream link directly ↗</a>
+    </div>
+    <div class="panel">
+      <h3>Supported link types</h3>
+      <p>Direct MP4 and other links supported by your browser or an installed player. HLS/M3U8 support depends on the player and stream provider.</p>
+    </div>
+  </div>
+
+  <div id="library" class="hide">
+    <section>
+      <div class="heading"><h2>My Library</h2></div>
+      <div class="panel">
+        <h3>Saved titles</h3>
+        <p>Your favorites and watch history will appear here when catalog and account features are connected.</p>
+      </div>
+    </section>
+  </div>
+
+  <div id="settings" class="hide">
+    <section>
+      <div class="heading"><h2>Settings</h2></div>
+      <div class="panel">
+        <h3>RamiBox v1.0</h3>
+        <p>Premium dark interface · Web &amp; Android 7.0+<br>Privacy: no account or analytics in this starter build.</p>
+      </div>
+      <div class="panel">
+        <h3>About content</h3>
+        <p>RamiBox does not host movies or TV channels. Only use streams and playlists you have permission to access.</p>
+      </div>
+    </section>
+  </div>
+
+  <nav>
+    <button class="sel" onclick="go('home',this)">⌂<br>Home</button>
+    <button onclick="go('search',this)">⌕<br>Search</button>
+    <button onclick="go('library',this)">♡<br>Library</button>
+    <button onclick="go('settings',this)">⚙<br>Settings</button>
+  </nav>
+
+  <script>
+    let current='All';
+    function go(id,el){
+      ['home','search','library','settings'].forEach(x=>document.getElementById(x).classList.toggle('hide',x!==id));
+      document.querySelectorAll('nav button').forEach(x=>x.classList.remove('sel'));
+      if(el)el.classList.add('sel');
+      else document.querySelectorAll('nav button')[['home','search','library','settings'].indexOf(id)].classList.add('sel');
+    }
+    function category(c,el){
+      current=c;
+      document.querySelectorAll('.chip').forEach(x=>x.classList.remove('active'));
+      el.classList.add('active');
+      filterCards();
+    }
+    function filterCards(){
+      let q=(document.getElementById('q').value||'').toLowerCase();
+      document.querySelectorAll('.tile').forEach(x=>x.style.display=((current==='All'||x.dataset.cat===current)&&x.dataset.name.toLowerCase().includes(q))?'block':'none');
+    }
+    function playUrl(){
+      let u=document.getElementById('videoUrl').value.trim();
+      let err=document.getElementById('urlErr');
+      if(!/^https?:\/\//i.test(u)){
+        err.textContent='একটি বৈধ http/https লিংক দিন';
+        err.classList.remove('hide');
+        return;
+      }
+      err.classList.add('hide');
+      if(window.Rami){
+        Rami.openPlayer(u);
+      }else{
+        let wrap=document.getElementById('playerWrap');
+        let player=document.getElementById('player');
+        let link=document.getElementById('openExternal');
+        player.src=u;
+        link.href=u;
+        wrap.classList.remove('hide');
+        player.play().catch(()=>{});
+      }
+    }
+  </script>
+</body>
+</html>
